@@ -126,8 +126,10 @@ def create_all_items(world: Schedule1World, data) -> None:
 
     if world.options.randomize_level_unlocks:
         # If the randomize_level_unlocks option is enabled, create all items tagged as "Level Up Reward".
+        # The Mixing Station Unlock is excluded here and locked to the mixing station purchase
+        # location below, so the mixer unlock is always sent early (sphere 0/1).
         itempool += [world.create_item(item.name) for item in data.items.values() 
-                     if "Level Up Reward" in item.tags]
+                     if "Level Up Reward" in item.tags and item.name != "Mixing Station Unlock"]
 
     # Add cartel influence items based on options
     if world.options.randomize_cartel_influence:
@@ -213,6 +215,13 @@ def create_all_items(world: Schedule1World, data) -> None:
                     break
             if is_valid:
                 fillers.append(item.name)
+
+    if world.options.randomize_level_unlocks:
+        # Lock the Mixing Station Unlock to the mixing station purchase location, which has no
+        # requirements and is therefore reachable in sphere 0/1.
+        mixer_location = world.get_location(
+            "Mixing Mania|Purchase a mixing station from the hardware store", world.player)
+        mixer_location.place_locked_item(world.create_item("Mixing Station Unlock"))
 
     # The length of our itempool is easy to determine, since we have it as a list.
     number_of_items = len(itempool)
